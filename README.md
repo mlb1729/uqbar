@@ -19,6 +19,8 @@ make test     # runs every test
 
 To use a particular Python, name it: `make setup PYTHON=/path/to/python3`.
 
+If you move or rename the clone, run `make setup` again: the environment records where `src/` is.
+
 ## Layout
 
 ```
