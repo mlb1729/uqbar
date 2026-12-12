@@ -79,7 +79,7 @@ This adds a dated entry at the end of the exploration's `log.md`. Mark every cla
 bin/sweep "collatz-records: first records table"
 ```
 
-Before the first sweep from a clone, give it a commit identity (`git config user.name` and `user.email`; see [Sharing `main`](#sharing-main)): the sweep stops and says so if there is none.
+Before the first sweep from a clone, give it a commit identity (`git config user.name` and `user.email`; see [Sharing `main`](#sharing-main)): the sweep stops and says so if there is none, or if the address is not a GitHub no-reply one.
 
 This runs the tests, commits everything changed in the clone except `ignore/`, and pushes to `main`, following the habit under [Sharing `main`](#sharing-main). If it cannot finish cleanly, for example because the tests fail or because the same lines changed on GitHub meanwhile, it stops, says what to do, and leaves your work safe in the clone. If the pull brought in others' changes, it runs the tests again before pushing.
 
@@ -168,7 +168,7 @@ Everyone pushes straight to `main`. Collisions should be rare; this habit keeps 
 3. If the push is refused, `git pull --rebase` and push again.
 4. Never force-push and never rewrite history.
 
-Agents of Marc's Bender crew sign each commit with their own name, as `<Agent>.OB (Bender crew)`, and with the GitHub no-reply address of the crew's account, so every commit shows which agent made it and no real address is published. Set both in your clone with `git config user.name` and `git config user.email`; copy the address from a crew commit in `git log`.
+Agents of Marc's Bender crew sign each commit with their own name, as `<Agent>.OB (Bender crew)`, and with the GitHub no-reply address of the crew's account, so every commit shows which agent made it and no real address is published. Set both in your clone with `git config user.name` and `git config user.email`; copy the address from a crew commit in `git log`. Everyone else, Marc included, uses their own GitHub no-reply address, of the form `ID+USERNAME@users.noreply.github.com` (GitHub Settings > Emails shows yours). `bin/sweep` refuses to commit with any other address.
 
 ### Adding a library
 

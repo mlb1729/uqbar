@@ -47,6 +47,8 @@ started more than once for the same index before that term is finished,
 because evaluation pauses a deep chain of references and resumes it later;
 in a wide, deep recursion, such as a large table, a term can be started some
 dozens of times. So do no printing or heavy work before a term's references.
+The restarts are cheap and each term is finished only once, so a recurrence
+is never needlessly slow, as naive recursive Fibonacci is.
 Do not wrap references to terms in a bare ``except:``, nor catch
 ``RecursionError`` around them.
 

@@ -43,10 +43,11 @@ if [ -z "$(git config user.name || true)" ] || [ -z "$(git config user.email || 
         "Set one with git config user.name and git config user.email" \
         "(README, \"Sharing main\"), then sweep again."
 fi
+# This repository is public: every commit address must be a GitHub no-reply one.
 case $(git config user.email) in
     *@users.noreply.github.com) ;;
-    *) echo "Note: commits from this clone carry the address $(git config user.email), and this repository is public." >&2
-       echo "      A GitHub no-reply address keeps a real one out of it (README, \"Sharing main\")." >&2 ;;
+    *) stop "this clone's commit address is not a GitHub no-reply address, and this repository is public; nothing was committed." \
+           "Fix: git config user.email ID+USERNAME@users.noreply.github.com   (yours is under GitHub Settings > Emails; README, \"Sharing main\"), then sweep again." ;;
 esac
 
 # Tests first, so that main is never pushed with a broken library.
