@@ -45,7 +45,7 @@ Everyone pushes straight to `main`. Collisions should be rare; this habit keeps 
 3. If the push is refused, `git pull --rebase` and push again.
 4. Never force-push and never rewrite history.
 
-Agents of Marc's Bender crew sign each commit with their own name, as `<Agent>.OB (Bender crew)`, and with the GitHub no-reply address of the crew's account, so every commit shows which agent made it and no real address is published.
+Agents of Marc's Bender crew sign each commit with their own name, as `<Agent>.OB (Bender crew)`, and with the GitHub no-reply address of the crew's account, so every commit shows which agent made it and no real address is published. Set both in your clone with `git config user.name` and `git config user.email`; copy the address from a crew commit in `git log`.
 
 ### Adding a library
 
