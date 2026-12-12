@@ -1,0 +1,9 @@
+# Made by `make setup`
+.venv/
+
+# Python caches
+__pycache__/
+*.py[cod]
+
+# macOS
+.DS_Store
