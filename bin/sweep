@@ -1,0 +1,83 @@
+#!/bin/sh
+# Sweep:  bin/sweep "<message>"
+# Commits everything changed in the clone (except ignore/, which git ignores)
+# and pushes it to main, following the README's habit: commit, pull with
+# rebase, push. If it can't finish cleanly it stops and says what to do.
+set -eu
+cd "$(dirname "$0")/.."
+
+if [ $# -ne 1 ] || [ -z "$1" ]; then
+    echo 'Usage: bin/sweep "<message>"    (one line saying what changed)' >&2
+    exit 2
+fi
+message=$1
+
+stop() {
+    echo "" >&2
+    echo "Sweep stopped: $1" >&2
+    shift
+    for line in "$@"; do echo "  $line" >&2; done
+    exit 1
+}
+
+gitdir=$(git rev-parse --git-dir)
+if [ -d "$gitdir/rebase-merge" ] || [ -d "$gitdir/rebase-apply" ] || [ -f "$gitdir/MERGE_HEAD" ]; then
+    stop "a rebase or merge is unfinished in this clone." \
+        "Finish it (git status says how), or undo it with: git rebase --abort" \
+        "Then sweep again."
+fi
+branch=$(git symbolic-ref --quiet --short HEAD || true)
+if [ "$branch" != "main" ]; then
+    stop "this clone is not on main (it is on '${branch:-a detached commit}')." \
+        "Switch with: git switch main    then sweep again."
+fi
+
+# Tests first, so that main is never pushed with a broken library.
+if ! make -s test; then
+    stop "the tests fail, so nothing was committed." \
+        "Fix the library, or put back its last committed state with: git restore src tests" \
+        "Then sweep again."
+fi
+
+git add -A
+# Things that must never reach a public repository.
+risky=$(git diff --cached --name-only | grep -Ei '(^|/)(\.env[^/]*|id_rsa[^/]*|id_ed25519[^/]*|[^/]*\.(pem|key|p12))$' || true)
+if [ -n "$risky" ]; then
+    git reset -q
+    stop "these files look like secrets and this repository is public:" \
+        $risky \
+        "Move them into ignore/ (or delete them), then sweep again. Nothing was committed."
+fi
+
+if git diff --cached --quiet; then
+    echo "Nothing new to commit."
+else
+    git commit -q -m "$message"
+    echo "Committed: $(git log -1 --format='%h %s')"
+fi
+
+tries=0
+while :; do
+    if ! git pull -q --rebase; then
+        if [ -d "$gitdir/rebase-merge" ] || [ -d "$gitdir/rebase-apply" ]; then
+            files=$(git diff --name-only --diff-filter=U)
+            git rebase --abort
+            stop "your work clashes with changes already on GitHub, in:" \
+                $files \
+                "Your commit is safe in this clone but not pushed." \
+                "Settle it by hand (git pull --rebase, fix, git rebase --continue, git push)," \
+                "or ask Marc. Never force-push."
+        fi
+        stop "could not pull from GitHub (see the message above)." \
+            "Your commit is safe in this clone. Check the network, then sweep again."
+    fi
+    if git push -q; then
+        break
+    fi
+    tries=$((tries + 1))
+    if [ "$tries" -ge 3 ]; then
+        stop "the push was refused three times (see the message above)." \
+            "Your commit is safe in this clone. Sweep again in a minute. Never force-push."
+    fi
+done
+echo "Pushed to main: $(git log -1 --format='%h %s')"

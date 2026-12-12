@@ -1,0 +1,67 @@
+#!/bin/sh
+# Start an exploration:  bin/new <name>
+# Creates explorations/<name>/ with its record (README.md), its log (log.md)
+# and a starter script (<name>.py) that imports the library and nothing else.
+set -eu
+cd "$(dirname "$0")/.."
+
+if [ $# -ne 1 ]; then
+    echo "Usage: bin/new <name>    (lowercase letters, digits and hyphens, as in collatz-records)" >&2
+    exit 2
+fi
+name=$1
+if ! printf '%s\n' "$name" | grep -Eq '^[a-z0-9]+(-[a-z0-9]+)*$'; then
+    echo "'$name' won't do: use lowercase letters, digits and single hyphens, as in collatz-records." >&2
+    exit 2
+fi
+dir=explorations/$name
+if [ -e "$dir" ]; then
+    echo "$dir already exists. Open it with: bin/jam $name" >&2
+    exit 1
+fi
+
+today=$(date +%Y-%m-%d)
+mkdir -p "$dir"
+
+cat > "$dir/README.md" <<EOF
+# $name
+
+Started: $today. Last updated: $today.
+
+## Question
+
+## Status
+One or two lines: where things stand today.
+
+## Proved
+
+## Computed
+
+## Conjectured
+
+## Sources
+
+## Log
+In [log.md](log.md).
+EOF
+
+cat > "$dir/log.md" <<EOF
+# Log: $name
+
+Dated entries, oldest first; add each new one at the end. Mark every claim
+**Proved**, **Computed** or **Conjectured** (see explorations/README.md).
+
+## $today
+
+Started.
+EOF
+
+cat > "$dir/$name.py" <<EOF
+# Starter script for the exploration $name.
+# Open a session with it from the top of the clone:  bin/jam $name
+
+from seqtab import *
+EOF
+
+echo "Started $dir"
+echo "Next: bin/jam $name"

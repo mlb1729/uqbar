@@ -1,6 +1,7 @@
-# uqbar development commands. See README.md.
+# uqbar setup and test commands. The session commands are in bin/. See README.md.
 #
-#   make setup   create .venv and make the libraries in src/ importable from it
+#   make setup   create .venv and make the libraries in src/ importable from it;
+#                also create ignore/, the private scratch folder git ignores
 #   make test    run every test in tests/
 #   make clean   remove .venv and Python caches
 #
@@ -18,6 +19,7 @@ setup:
 	@$(PYTHON) -c 'import sys; sys.exit(0 if sys.version_info >= (3, 9) else "uqbar needs Python 3.9 or newer; this is " + sys.version.split()[0])'
 	$(PYTHON) -m venv --clear $(VENV)
 	@$(PY) -c 'import pathlib, sysconfig; pathlib.Path(sysconfig.get_path("purelib"), "uqbar.pth").write_text(str(pathlib.Path("src").resolve()) + "\n", encoding="utf-8")'
+	@mkdir -p ignore
 	@$(PY) -c 'import sys; print("Set up", sys.prefix, "with Python", sys.version.split()[0])'
 	@echo "Next: make test"
 

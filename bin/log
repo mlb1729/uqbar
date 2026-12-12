@@ -1,0 +1,28 @@
+#!/bin/sh
+# Add to an exploration's log:  bin/log <name> "<entry>"
+# or, for several lines:        bin/log <name>   (then type the entry; end with Ctrl-D)
+# Appends the entry under today's date at the end of explorations/<name>/log.md.
+# Mark each claim in it **Proved**, **Computed** or **Conjectured**.
+set -eu
+cd "$(dirname "$0")/.."
+
+if [ $# -lt 1 ] || [ $# -gt 2 ]; then
+    echo 'Usage: bin/log <name> "<entry>"' >&2
+    exit 2
+fi
+log=explorations/$1/log.md
+if [ ! -f "$log" ]; then
+    echo "There is no $log. Start the exploration with: bin/new $1" >&2
+    exit 1
+fi
+if [ $# -eq 2 ]; then
+    entry=$2
+else
+    entry=$(cat)
+fi
+if [ -z "$entry" ]; then
+    echo "The entry is empty; nothing was added." >&2
+    exit 1
+fi
+printf '\n## %s\n\n%s\n' "$(date '+%Y-%m-%d %H:%M')" "$entry" >> "$log"
+echo "Added to $log"

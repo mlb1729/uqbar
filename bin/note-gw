@@ -1,0 +1,39 @@
+#!/bin/sh
+# Write a note for GW:  bin/note-gw <from> <slug>   (then type the note; end with Ctrl-D)
+# or:                   bin/note-gw <from> <slug> < note.md
+# Writes a new file in the drop, /Users/Shared/drop/open/, named
+# YYYY-MM-DD-from-<from>-to-GW-<slug>.md and starting with From:, To: and
+# Date:, as the drop's notes do. It never changes a file already there.
+set -eu
+
+drop=/Users/Shared/drop/open
+if [ $# -ne 2 ]; then
+    echo "Usage: bin/note-gw <from> <slug>    (as in: bin/note-gw Cursor jam-notes)" >&2
+    exit 2
+fi
+from=$1
+slug=$2
+if ! printf '%s\n' "$from" | grep -Eq '^[A-Za-z0-9][A-Za-z0-9.]*$'; then
+    echo "'$from' won't do as the sender: one word of letters, digits and dots, as in Cursor." >&2
+    exit 2
+fi
+if ! printf '%s\n' "$slug" | grep -Eq '^[a-z0-9]+(-[a-z0-9]+)*$'; then
+    echo "'$slug' won't do: use lowercase letters, digits and single hyphens." >&2
+    exit 2
+fi
+if [ ! -d "$drop" ] || [ ! -w "$drop" ]; then
+    echo "Can't write to $drop from this account; nothing was sent." >&2
+    exit 1
+fi
+file=$drop/$(date +%Y-%m-%d)-from-$from-to-GW-$slug.md
+if [ -e "$file" ]; then
+    echo "$file already exists; choose another slug." >&2
+    exit 1
+fi
+body=$(cat)
+if [ -z "$body" ]; then
+    echo "The note is empty; nothing was written." >&2
+    exit 1
+fi
+printf 'From: %s\nTo: GW\nDate: %s\n\n%s\n' "$from" "$(date '+%Y-%m-%d %H:%M %Z')" "$body" > "$file"
+echo "Wrote $file"

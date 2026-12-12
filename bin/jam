@@ -1,0 +1,28 @@
+#!/bin/sh
+# Open a session:  bin/jam <name>
+# Runs explorations/<name>/<name>.py, then leaves you in the Python REPL with
+# everything it defined, and with the libraries in src/ importable.
+# After editing the script, leave the REPL (Ctrl-D) and run the same command.
+set -eu
+cd "$(dirname "$0")/.."
+
+if [ $# -ne 1 ]; then
+    echo "Usage: bin/jam <name>    (start one first with bin/new <name>)" >&2
+    exit 2
+fi
+name=$1
+script=explorations/$name/$name.py
+if [ ! -f "$script" ]; then
+    echo "There is no $script. Start the exploration with: bin/new $name" >&2
+    exit 1
+fi
+if ! .venv/bin/python -c 'pass' 2>/dev/null; then
+    echo ".venv is missing or broken. Run 'make setup' first." >&2
+    exit 1
+fi
+# The environment records where src/ is; it goes stale if the clone moves.
+if ! .venv/bin/python -c 'import os, sys; sys.exit(0 if os.path.realpath("src") in map(os.path.realpath, sys.path) else 1)'; then
+    echo "The libraries in src/ don't import from this clone. Run 'make setup' again." >&2
+    exit 1
+fi
+exec .venv/bin/python -i "$script"

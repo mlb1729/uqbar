@@ -1,0 +1,34 @@
+#!/bin/sh
+# List the open requests for Eubyx:  bin/requests
+# A request is open while no reply file sits beside it. Reads main as it is
+# on GitHub; if GitHub can't be reached, reads this clone instead.
+set -eu
+cd "$(dirname "$0")/.."
+
+if git fetch -q origin main 2>/dev/null; then
+    where="on GitHub"
+    files=$(git ls-tree --name-only origin/main requests/ | sed 's|^requests/||')
+else
+    where="in this clone (GitHub could not be reached)"
+    files=$(ls requests)
+fi
+
+open=""
+for f in $files; do
+    case $f in
+        README.md | FORM.md | *.reply.md) continue ;;
+        *.md)
+            reply=${f%.md}.reply.md
+            if ! printf '%s\n' $files | grep -qx "$reply"; then
+                open="$open requests/$f"
+            fi
+            ;;
+    esac
+done
+
+if [ -z "$open" ]; then
+    echo "No open requests $where."
+else
+    echo "Open requests $where:"
+    for f in $open; do echo "  $f"; done
+fi

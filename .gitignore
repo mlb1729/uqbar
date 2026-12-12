@@ -1,9 +1,7 @@
-# Made by `make setup`
 .venv/
-
-# Python caches
 __pycache__/
 *.py[cod]
-
-# macOS
 .DS_Store
+
+# Private scratch: git ignores all of it, and the sweep never touches it.
+/ignore/

@@ -1,0 +1,24 @@
+#!/bin/sh
+# Leave a request for Eubyx:  bin/ask <slug>
+# Creates requests/YYYY-MM-DD-<slug>.md from the form. Fill it in, then push
+# it with: bin/sweep "Request: <slug>"
+set -eu
+cd "$(dirname "$0")/.."
+
+if [ $# -ne 1 ]; then
+    echo "Usage: bin/ask <slug>    (a few lowercase words with hyphens, as in faster-flatten)" >&2
+    exit 2
+fi
+slug=$1
+if ! printf '%s\n' "$slug" | grep -Eq '^[a-z0-9]+(-[a-z0-9]+)*$'; then
+    echo "'$slug' won't do: use lowercase letters, digits and single hyphens." >&2
+    exit 2
+fi
+file=requests/$(date +%Y-%m-%d)-$slug.md
+if [ -e "$file" ]; then
+    echo "$file already exists." >&2
+    exit 1
+fi
+sed "s/^Date:.*/Date: $(date +%Y-%m-%d)/" requests/FORM.md > "$file"
+echo "Created $file"
+echo "Fill it in, then push it with: bin/sweep \"Request: $slug\""
