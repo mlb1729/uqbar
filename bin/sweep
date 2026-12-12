@@ -43,6 +43,11 @@ if [ -z "$(git config user.name || true)" ] || [ -z "$(git config user.email || 
         "Set one with git config user.name and git config user.email" \
         "(README, \"Sharing main\"), then sweep again."
 fi
+case $(git config user.email) in
+    *@users.noreply.github.com) ;;
+    *) echo "Note: commits from this clone carry the address $(git config user.email), and this repository is public." >&2
+       echo "      A GitHub no-reply address keeps a real one out of it (README, \"Sharing main\")." >&2 ;;
+esac
 
 # Tests first, so that main is never pushed with a broken library.
 if ! make -s test; then
@@ -63,8 +68,13 @@ if [ -n "$risky" ]; then
 fi
 # ...and by content: private keys, common token forms, email addresses.
 added=$(git diff --cached -U0 --no-color | grep '^+' | grep -v '^+++' | sed 's/^+//' || true)
-found=$(printf '%s\n' "$added" | grep -Eo -- '-----BEGIN [A-Z ]*PRIVATE KEY|gh[pousr]_[A-Za-z0-9]{20,}|github_pat_[A-Za-z0-9_]{20,}|AKIA[0-9A-Z]{16}|xox[abpr]-[A-Za-z0-9-]{10,}|sk-[A-Za-z0-9_-]{20,}|[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}' \
-    | grep -Ev '@users\.noreply\.github\.com$|@example\.(com|org|net|invalid)$' | sort -u || true)
+found=$( {
+    printf '%s\n' "$added" | grep -Eo -- '-----BEGIN [A-Z ]*PRIVATE KEY|[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}' \
+        | grep -Ev '@users\.noreply\.github\.com$|@example\.(com|org|net|invalid)$' || true
+    # Token forms count only where they start a word, so "disk-..." is not "sk-...".
+    printf '%s\n' "$added" | grep -Eo -- '(^|[^A-Za-z0-9_-])(gh[pousr]_[A-Za-z0-9]{20,}|github_pat_[A-Za-z0-9_]{20,}|AKIA[0-9A-Z]{16}|xox[abpr]-[A-Za-z0-9-]{10,}|sk-[A-Za-z0-9_-]{20,})' \
+        | sed -E 's/^[^A-Za-z0-9_-]//' || true
+} | sort -u)
 if [ -n "$found" ]; then
     git reset -q
     echo "" >&2
@@ -83,7 +93,7 @@ fi
 
 tries=0
 while :; do
-    before=$(git rev-parse -q --verify '@{upstream}' || true)
+    head=$(git rev-parse HEAD)
     if ! git pull -q --rebase; then
         if [ -d "$gitdir/rebase-merge" ] || [ -d "$gitdir/rebase-apply" ]; then
             files=$(git diff --name-only --diff-filter=U)
@@ -98,8 +108,9 @@ while :; do
         stop "could not pull from GitHub (see the message above)." \
             "Your commit is safe in this clone. Check the network, then sweep again."
     fi
-    # Others' changes came in: test the combination before pushing it.
-    if [ "$(git rev-parse -q --verify '@{upstream}' || true)" != "$before" ]; then
+    # Others' changes came in (the pull moved HEAD): test the combination
+    # before pushing it.
+    if [ "$(git rev-parse HEAD)" != "$head" ]; then
         if ! make -s test; then
             stop "your work and the changes just pulled from GitHub fail the tests together." \
                 "Nothing was pushed; your commit is safe in this clone." \
