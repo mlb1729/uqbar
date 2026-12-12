@@ -4,7 +4,7 @@ sundry math peregrinations
 
 This is Marc LeBrun's workbench for mathematical explorations: at first, integer sequences and submissions to the [OEIS](https://oeis.org). It holds reusable Python 3 code, data and write-ups. Marc and the agents of his crews all read it and write to it.
 
-**This repository is public.** Nothing secret and nothing personal goes into it: no passwords, keys or tokens, no personal details, no email addresses.
+**This repository is public.** Nothing secret and nothing personal goes into it: no passwords, keys or tokens, no personal details, no email addresses. Private scratch goes in `ignore/`, which git ignores.
 
 ## Quick start
 
@@ -21,24 +21,143 @@ To use a particular Python, name it: `make setup PYTHON=/path/to/python3`.
 
 Run `make setup` again if you move or rename the clone, or if the Python it was built with is upgraded or removed: the environment records where `src/` and that Python are.
 
+## A jam session
+
+Four seats: Marc conducts; a jam partner (an agent in Cursor) works with him in the session; Eubyx, an agent of Marc's crew, keeps the libraries between sessions; GW opens and closes each piece of work. The jam partner and Eubyx talk through this repository. [AGENTS.md](AGENTS.md) tells an agent its part.
+
+All commands run from the top of the clone.
+
+### 1. Open the workspace
+
+Open `uqbar.code-workspace` in Cursor. Its Python is the clone's `.venv`, so run `make setup` first.
+
+### 2. Start an exploration
+
+```sh
+bin/new collatz-records
+```
+
+This creates `explorations/collatz-records/` with its record (`README.md`), its log (`log.md`) and a starter script (`collatz-records.py`) that imports the library and nothing else. Names are lowercase, with hyphens.
+
+### 3. Open a session
+
+```sh
+bin/jam collatz-records
+```
+
+This runs the starter script and leaves you in the Python REPL with everything it defined, and with the libraries importable. Put whatever the session should begin with into the script. After editing it, leave the REPL (Ctrl-D) and run the same command again to resume.
+
+In the session, define a sequence or a table by a function, and read it:
+
+```python
+>>> @sequence
+... def fib(n):
+...     return n if n < 2 else fib(n - 1) + fib(n - 2)
+...
+>>> fib.first(10)
+[0, 1, 1, 2, 3, 5, 8, 13, 21, 34]
+>>> fib(300)          # no recursion limit, and nothing computed twice
+222232244629420445529739893461909967206666939096499764990979600
+>>> power = Table(lambda n, k: n ** k)
+>>> power.flatten().first(10)     # by antidiagonals, upwards (OEIS A003992)
+[1, 1, 0, 1, 1, 0, 1, 2, 1, 0]
+```
+
+See [The library](#the-library) below.
+
+### 4. Keep the log as you go
+
+```sh
+bin/log collatz-records "**Computed:** n^2 + 1 is prime for n = 1, 2, 4, 6, 10 and no other n up to 10 (one-liner in the session)."
+```
+
+This adds a dated entry at the end of the exploration's `log.md`. Mark every claim **Proved**, **Computed** or **Conjectured**: see [explorations/README.md](explorations/README.md). With no entry on the command line, it reads several lines from standard input.
+
+### 5. Sweep
+
+```sh
+bin/sweep "collatz-records: first records table"
+```
+
+This runs the tests, commits everything changed in the clone except `ignore/`, and pushes to `main`, following the habit under [Sharing `main`](#sharing-main). If it cannot finish cleanly, for example because the tests fail or because the same lines changed on GitHub meanwhile, it stops, says what to do, and leaves your work safe in the clone.
+
+### 6. Ask Eubyx for something bigger
+
+```sh
+bin/ask faster-flatten        # creates requests/YYYY-MM-DD-faster-flatten.md
+# fill it in, then:
+bin/sweep "Request: faster-flatten"
+```
+
+Eubyx answers with commits and with a reply file beside the request. `bin/requests` lists the requests still open. See [requests/README.md](requests/README.md).
+
+### 7. Tell GW
+
+```sh
+bin/note-gw Cursor session-notes < note.md
+```
+
+This writes the note as a new file for GW in the crew's drop folder, `/Users/Shared/drop/open/`, in the drop's usual form. It works only on the Mac that has that folder.
+
+### Skills
+
+The same steps are skills in `.agents/skills/`, which Cursor's agent can use: start-exploration, open-session, sweep, ask-mars, log-this and note-for-gw. Each is a thin wrapper over the commands above.
+
 ## Layout
 
 ```
 uqbar/
+├── AGENTS.md        what an agent working here needs to know
+├── bin/             the session commands: new, jam, log, sweep, ask, requests, note-gw
 ├── src/             reusable import libraries, one folder per library
-│   └── placeholder/     a stand-in until the first real library arrives
+│   └── seqtab/          integer sequences and tables
 ├── tests/           tests for the libraries, in files named test_<library>*.py
-├── explorations/    one folder per exploration: notes, write-ups, data, one-off scripts
+├── explorations/    one folder per exploration: record, log, notes, data, scripts
+├── requests/        written requests for Eubyx, and Eubyx's replies
+├── ignore/          private scratch; git ignores it (made by make setup)
+├── .agents/skills/  the skills for Cursor's agent
+├── uqbar.code-workspace   the Cursor workspace
 ├── Makefile         the setup and test commands
 ├── LICENSE          MIT
 └── README.md        this file
 ```
 
+## The library
+
+`seqtab` handles integer sequences and tables, each defined by a function and memoised. A sequence maps every integer n at or above its origin to an integer; a table does the same for pairs (n, k). The origin is 0 or 1, and 0 by default.
+
+```python
+from seqtab import *
+
+@sequence(origin=1)
+def a(n):                      # may refer to earlier terms, by name
+    return 1 if n == 1 else a(n // 2) + a(n - 1)
+
+squares = Sequence(lambda n: n * n)
+
+@table(origin=1)
+def paths(n, k):               # lattice paths: binomial(n + k - 2, n - 1)
+    return 1 if n == 1 or k == 1 else paths(n - 1, k) + paths(n, k - 1)
+```
+
+| To read | Write |
+|---|---|
+| one term | `a(5)` or `a[5]`; `paths(5, 2)` or `paths[5, 2]` |
+| a run of terms, as a list | `a[1:11]` (indices 1 to 10), `a.first(10)`, `paths[5, 1:6]` |
+| every term from the origin, without end | `for x in a: ...` |
+| a row or a column, as a sequence | `paths.row(5)`, `paths.column(2)` |
+| a table by antidiagonals, as a sequence | `paths.flatten()` (upwards), `paths.flatten("downwards")` |
+| the inverse of flattening | `pair_at(m, origin, direction)` gives (n, k); `flat_index(n, k, origin, direction)` goes back |
+
+Indices count from the origin; one below it is an error, never a count from the end. "Upwards", the OEIS's usual reading and the default, takes each antidiagonal with the row descending: (1,1), (2,1), (1,2), (3,1), (2,2), (1,3), … with origin 1. "Downwards" takes it with the row ascending: (1,1), (1,2), (2,1), … The flattened sequence has the table's origin.
+
+Every term is computed once and kept, and a term may refer back as far as it likes without meeting Python's recursion limit. The term function should only compute: it may be started more than once for the same index before that term is finished. More in the library's docstring: `import seqtab; help(seqtab)`.
+
 ## Working here
 
 ### Sharing `main`
 
-Everyone pushes straight to `main`. Collisions should be rare; this habit keeps them harmless.
+Everyone pushes straight to `main`. Collisions should be rare; this habit keeps them harmless. `bin/sweep` follows it for you.
 
 1. `git pull --rebase` just before you start work.
 2. Commit small, and `git push` right after you commit.
@@ -58,11 +177,11 @@ Run a script against the libraries with `.venv/bin/python path/to/script.py`.
 
 Run one library's tests with `.venv/bin/python -m unittest discover -s tests -p 'test_<name>*.py'`.
 
-### Adding an exploration
+### Explorations
 
-Create `explorations/<short-name>/` and start its `README.md`. The conventions are in [explorations/README.md](explorations/README.md). The main one: keep what is proved, what is computed and what is conjectured clearly apart.
+The conventions are in [explorations/README.md](explorations/README.md). The main one: keep what is proved, what is computed and what is conjectured clearly apart.
 
-Code that only one exploration uses lives in that exploration's folder. Code worth reusing moves to a library in `src/`, with tests.
+Code that only one exploration uses lives in that exploration's folder. Code worth reusing moves to a library in `src/`, with tests; between sessions, that is Eubyx's job.
 
 ### Dependencies
 
@@ -73,9 +192,10 @@ The standard library is preferred, and today nothing else is used. If a library 
 - **`src/` with one top-level package per library:** each library stands alone, so it can later be packaged or moved out without changing how it is imported.
 - **A `.venv` with a path file, not `pip install`:** setup needs no network and no packaging tool, and the environment is ready to isolate a dependency if one is ever justified.
 - **`unittest`:** it is in the standard library, so tests need nothing installed.
-- **`make`:** it gives two short commands to remember, and every Mac that has `git` already has it.
+- **`make` for setup and tests, small shell scripts in `bin/` for the session:** a few short commands to remember, which work the same from Cursor's agent, its skills, or a bare Terminal, and need nothing a Mac with `git` lacks.
 - **Python 3.9 as the floor:** it is the `python3` that Apple's command-line tools provide, so a Mac needs nothing extra. Checked on 3.9.6 and 3.14.3.
 - **Explorations apart from the libraries:** a write-up and the script behind its numbers stay together, and only code that has earned reuse carries the cost of tests and a stable interface.
+- **Requests as files in the repository:** the jam partner and Eubyx work at different times and on different accounts; a committed file and a reply beside it need no other channel.
 
 ## License
 
