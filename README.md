@@ -45,7 +45,7 @@ This creates `explorations/collatz-records/` with its record (`README.md`), its 
 bin/jam collatz-records
 ```
 
-This runs the starter script and leaves you in the Python REPL with everything it defined, and with the libraries importable. Put whatever the session should begin with into the script. After editing it, leave the REPL (Ctrl-D) and run the same command again to resume.
+This runs the starter script and leaves you in the Python REPL with everything it defined, and with the libraries importable. Put whatever the session should begin with into the script. After editing it, leave the REPL (Ctrl-D) and run the same command again to resume. As in any Python REPL, a `def` typed or pasted in needs a blank line after it.
 
 In the session, define a sequence or a table by a function, and read it:
 
@@ -56,7 +56,7 @@ In the session, define a sequence or a table by a function, and read it:
 ...
 >>> fib.first(10)
 [0, 1, 1, 2, 3, 5, 8, 13, 21, 34]
->>> fib(300)          # no recursion limit, and nothing computed twice
+>>> fib(300)          # nothing computed twice, and no recursion-limit trouble
 222232244629420445529739893461909967206666939096499764990979600
 >>> power = Table(lambda n, k: n ** k)
 >>> power.flatten().first(10)     # by antidiagonals, upwards (OEIS A003992)
@@ -79,7 +79,9 @@ This adds a dated entry at the end of the exploration's `log.md`. Mark every cla
 bin/sweep "collatz-records: first records table"
 ```
 
-This runs the tests, commits everything changed in the clone except `ignore/`, and pushes to `main`, following the habit under [Sharing `main`](#sharing-main). If it cannot finish cleanly, for example because the tests fail or because the same lines changed on GitHub meanwhile, it stops, says what to do, and leaves your work safe in the clone.
+Before the first sweep from a clone, give it a commit identity (`git config user.name` and `user.email`; see [Sharing `main`](#sharing-main)): the sweep stops and says so if there is none.
+
+This runs the tests, commits everything changed in the clone except `ignore/`, and pushes to `main`, following the habit under [Sharing `main`](#sharing-main). If it cannot finish cleanly, for example because the tests fail or because the same lines changed on GitHub meanwhile, it stops, says what to do, and leaves your work safe in the clone. If the pull brought in others' changes, it runs the tests again before pushing.
 
 ### 6. Ask Eubyx for something bigger
 
@@ -96,6 +98,8 @@ Eubyx answers with commits and with a reply file beside the request. `bin/reques
 ```sh
 bin/note-gw Cursor session-notes < note.md
 ```
+
+The first word names the writer: `Cursor` for the jam partner, or a crew agent's short name, as in `Eubyx`.
 
 This writes the note as a new file for GW in the crew's drop folder, `/Users/Shared/drop/open/`, in the drop's usual form. It works only on the Mac that has that folder.
 
@@ -151,7 +155,7 @@ def paths(n, k):               # lattice paths: binomial(n + k - 2, n - 1)
 
 Indices count from the origin; one below it is an error, never a count from the end. "Upwards", the OEIS's usual reading and the default, takes each antidiagonal with the row descending: (1,1), (2,1), (1,2), (3,1), (2,2), (1,3), … with origin 1. "Downwards" takes it with the row ascending: (1,1), (1,2), (2,1), … The flattened sequence has the table's origin.
 
-Every term is computed once and kept, and a term may refer back as far as it likes without meeting Python's recursion limit. The term function should only compute: it may be started more than once for the same index before that term is finished. More in the library's docstring: `import seqtab; help(seqtab)`.
+Every term is computed once and kept, and a term may refer back as far as it likes, directly or through helper functions, without meeting Python's recursion limit. The term function should only compute: it may be started more than once for the same index before that term is finished (in a large, deeply recursive table, some dozens of times), so put no printing or heavy work before its references. More in the library's docstring: `import seqtab; help(seqtab)`.
 
 ## Working here
 

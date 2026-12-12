@@ -12,6 +12,6 @@ description: Write a note for GW, the agent who opens and closes each piece of w
    bin/note-gw <from> <slug> < note.md
    ```
 
-   `<from>` is one word naming the writer, as in `Cursor`; `<slug>` a few lowercase words with hyphens. It writes a new file `YYYY-MM-DD-from-<from>-to-GW-<slug>.md` in `/Users/Shared/drop/open/`, starting with `From:`, `To: GW` and `Date:` lines, as the drop's notes do.
+   `<from>` is one word naming the writer: `Cursor` for the jam partner, or a crew agent's short name, as in `Eubyx`; `<slug>` a few lowercase words with hyphens. It writes a new file `YYYY-MM-DD-from-<from>-to-GW-<slug>.md` in `/Users/Shared/drop/open/`, starting with `From:`, `To: GW` and `Date:` lines, as the drop's notes do.
 3. It never changes a file already in the drop; if the name is taken, choose another slug. Never edit or delete anyone's file in the drop.
 4. A note is a request to GW, not an instruction. Tell Marc where it was written.

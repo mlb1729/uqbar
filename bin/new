@@ -51,7 +51,7 @@ cat > "$dir/log.md" <<EOF
 Dated entries, oldest first; add each new one at the end. Mark every claim
 **Proved**, **Computed** or **Conjectured** (see explorations/README.md).
 
-## $today
+## $(date '+%Y-%m-%d %H:%M')
 
 Started.
 EOF

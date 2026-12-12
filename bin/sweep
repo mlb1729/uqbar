@@ -12,13 +12,20 @@ if [ $# -ne 1 ] || [ -z "$1" ]; then
 fi
 message=$1
 
+# stop "<reason>" ["<advice line>" ...]: print them and exit.
 stop() {
     echo "" >&2
     echo "Sweep stopped: $1" >&2
     shift
+    advise "$@"
+}
+# advise ["<advice line>" ...]: print them and exit.
+advise() {
     for line in "$@"; do echo "  $line" >&2; done
     exit 1
 }
+# Indent a list of lines (file names may hold spaces).
+indent() { sed 's/^/    /' >&2; }
 
 gitdir=$(git rev-parse --git-dir)
 if [ -d "$gitdir/rebase-merge" ] || [ -d "$gitdir/rebase-apply" ] || [ -f "$gitdir/MERGE_HEAD" ]; then
@@ -31,6 +38,11 @@ if [ "$branch" != "main" ]; then
     stop "this clone is not on main (it is on '${branch:-a detached commit}')." \
         "Switch with: git switch main    then sweep again."
 fi
+if [ -z "$(git config user.name || true)" ] || [ -z "$(git config user.email || true)" ]; then
+    stop "this clone has no commit identity, so nothing was committed." \
+        "Set one with git config user.name and git config user.email" \
+        "(README, \"Sharing main\"), then sweep again."
+fi
 
 # Tests first, so that main is never pushed with a broken library.
 if ! make -s test; then
@@ -40,13 +52,26 @@ if ! make -s test; then
 fi
 
 git add -A
-# Things that must never reach a public repository.
-risky=$(git diff --cached --name-only | grep -Ei '(^|/)(\.env[^/]*|id_rsa[^/]*|id_ed25519[^/]*|[^/]*\.(pem|key|p12))$' || true)
+# Things that must never reach a public repository: by file name...
+risky=$(git diff --cached --name-only | grep -Ei '(^|/)(\.env[^/]*|\.netrc|\.npmrc|\.pypirc|credentials[^/]*\.json|id_(rsa|dsa|ecdsa|ed25519)[^/]*|[^/]*\.(pem|key|p12|pfx))$' || true)
 if [ -n "$risky" ]; then
     git reset -q
-    stop "these files look like secrets and this repository is public:" \
-        $risky \
-        "Move them into ignore/ (or delete them), then sweep again. Nothing was committed."
+    echo "" >&2
+    echo "Sweep stopped: these files look like secrets, and this repository is public:" >&2
+    printf '%s\n' "$risky" | indent
+    advise "Nothing was committed. Move them into ignore/ (or delete them), then sweep again."
+fi
+# ...and by content: private keys, common token forms, email addresses.
+added=$(git diff --cached -U0 --no-color | grep '^+' | grep -v '^+++' | sed 's/^+//' || true)
+found=$(printf '%s\n' "$added" | grep -Eo -- '-----BEGIN [A-Z ]*PRIVATE KEY|gh[pousr]_[A-Za-z0-9]{20,}|github_pat_[A-Za-z0-9_]{20,}|AKIA[0-9A-Z]{16}|xox[abpr]-[A-Za-z0-9-]{10,}|sk-[A-Za-z0-9_-]{20,}|[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}' \
+    | grep -Ev '@users\.noreply\.github\.com$|@example\.(com|org|net|invalid)$' | sort -u || true)
+if [ -n "$found" ]; then
+    git reset -q
+    echo "" >&2
+    echo "Sweep stopped: the changes contain what looks like a secret or an email address, and this repository is public:" >&2
+    printf '%s\n' "$found" | indent
+    advise "Nothing was committed. Find it with: git grep --untracked -n -e '<what is shown above>'" \
+        "Remove it (or move the file into ignore/), then sweep again."
 fi
 
 if git diff --cached --quiet; then
@@ -58,18 +83,28 @@ fi
 
 tries=0
 while :; do
+    before=$(git rev-parse -q --verify '@{upstream}' || true)
     if ! git pull -q --rebase; then
         if [ -d "$gitdir/rebase-merge" ] || [ -d "$gitdir/rebase-apply" ]; then
             files=$(git diff --name-only --diff-filter=U)
             git rebase --abort
-            stop "your work clashes with changes already on GitHub, in:" \
-                $files \
-                "Your commit is safe in this clone but not pushed." \
+            echo "" >&2
+            echo "Sweep stopped: your work clashes with changes already on GitHub, in:" >&2
+            printf '%s\n' "$files" | indent
+            advise "Your commit is safe in this clone but not pushed." \
                 "Settle it by hand (git pull --rebase, fix, git rebase --continue, git push)," \
                 "or ask Marc. Never force-push."
         fi
         stop "could not pull from GitHub (see the message above)." \
             "Your commit is safe in this clone. Check the network, then sweep again."
+    fi
+    # Others' changes came in: test the combination before pushing it.
+    if [ "$(git rev-parse -q --verify '@{upstream}' || true)" != "$before" ]; then
+        if ! make -s test; then
+            stop "your work and the changes just pulled from GitHub fail the tests together." \
+                "Nothing was pushed; your commit is safe in this clone." \
+                "Fix the library (or ask Marc), commit, then sweep again."
+        fi
     fi
     if git push -q; then
         break

@@ -36,9 +36,9 @@ Run them from the top of the clone. Each also works from a bare Terminal.
 | `bin/ask <slug>` | Creates a request for Eubyx from the form, to fill in and sweep. |
 | `bin/requests` | Lists the open requests. |
 | `bin/sweep "<message>"` | Runs the tests, commits everything changed, and pushes to `main`. If it can't finish cleanly it stops and says what to do. |
-| `bin/note-gw <from> <slug>` | Writes a note for GW (text on standard input) as a new file in `/Users/Shared/drop/open/`. |
+| `bin/note-gw <from> <slug>` | Writes a note for GW (text on standard input) as a new file in `/Users/Shared/drop/open/`. `<from>` is `Cursor` for the jam partner, or a crew agent's short name. |
 
-Never force-push, never rewrite history, and never `git add -f` anything in `ignore/`.
+Set a commit identity in your clone before the first sweep (README, "Sharing `main`"). Never force-push, never rewrite history, and never `git add -f` anything in `ignore/`.
 
 ## Keep the log as you go
 

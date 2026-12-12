@@ -39,12 +39,16 @@ Flatten a table by antidiagonals::
 
 Indices count from the origin. An index below it is an error, never a count
 from the end. Every term is computed once and kept. A term may refer back as
-far as it likes: no recursion limit applies.
+far as it likes, directly or through helper functions: Python's recursion
+limit does not stop it.
 
 The term function should return an integer and do nothing else. It may be
 started more than once for the same index before that term is finished,
-because evaluation pauses a deep chain of references and resumes it later.
-Do not wrap references to terms in a bare ``except:``.
+because evaluation pauses a deep chain of references and resumes it later;
+in a wide, deep recursion, such as a large table, a term can be started some
+dozens of times. So do no printing or heavy work before a term's references.
+Do not wrap references to terms in a bare ``except:``, nor catch
+``RecursionError`` around them.
 
 Standard library only. Not thread-safe.
 """
@@ -153,9 +157,14 @@ def pair_at(index, origin=0, direction=UPWARDS):
 
 # Evaluation. A term asked for from outside any term function is computed by
 # _drive. Inside a term function, a term not yet known is computed by plain
-# recursion up to _DIRECT_DEPTH levels; past that, _Need unwinds the chain and
-# _drive computes the needed term first, then starts the waiting one again.
-# So no chain of references, however long, meets Python's recursion limit.
+# recursion up to _DIRECT_DEPTH levels, or until Python's stack runs short
+# (RecursionError); past that, _Need unwinds the chain and _drive computes the
+# needed term first, from a shallow stack, then starts the waiting one again.
+# So no chain of references, however long, meets Python's recursion limit,
+# whatever helper functions lie between the terms and however deep the stack
+# of the code asking for the term. (One limit remains: code that asks for a
+# term from within some 50 frames of the recursion limit may, on Python before
+# 3.12, make the interpreter abort on a second overflow.)
 
 _DIRECT_DEPTH = 100
 _depth = 0  # how many term functions are running
@@ -164,10 +173,9 @@ _running = set()  # (map, key) pairs whose term function is running
 
 class _Need(BaseException):
     # BaseException, so that "except Exception" in a term function lets it by.
-    def __init__(self, owner, key):
-        BaseException.__init__(self)
-        self.owner = owner
-        self.key = key
+    # Raised as _Need((owner, key)), with no Python-level __init__, so that it
+    # can be raised even when the stack has just run out.
+    pass
 
 
 class CycleError(ValueError):
@@ -184,8 +192,12 @@ def _term(owner, key):
     if (owner, key) in _running:
         raise CycleError("%s refers to itself" % owner._label(key))
     if _depth >= _DIRECT_DEPTH:
-        raise _Need(owner, key)
-    return _evaluate(owner, key)
+        raise _Need((owner, key))
+    try:
+        return _evaluate(owner, key)
+    except RecursionError:
+        # The stack ran short below this term: hand it to the driver.
+        raise _Need((owner, key)) from None
 
 
 def _evaluate(owner, key):
@@ -220,10 +232,10 @@ def _drive(owner, key):
                 try:
                     _evaluate(o, k)
                 except _Need as need:
-                    item = (need.owner, need.key)
+                    item = need.args[0]
                     if item in seen:
                         raise CycleError(
-                            "%s refers to itself" % need.owner._label(need.key)
+                            "%s refers to itself" % item[0]._label(item[1])
                         ) from None
                     waiting.append(item)
                     seen.add(item)

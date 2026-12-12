@@ -91,6 +91,52 @@ class SequenceTest(unittest.TestCase):
         deep = 20 * sys.getrecursionlimit() + 7
         self.assertEqual(a(deep), deep)
 
+    def test_deep_index_through_helper_functions(self):
+        # Each reference to the previous term passes through several helpers,
+        # so one term costs many Python frames.
+        def h1(n):
+            return h2(n)
+
+        def h2(n):
+            return h3(n)
+
+        def h3(n):
+            return h4(n)
+
+        def h4(n):
+            return h5(n)
+
+        def h5(n):
+            return g(n - 1)
+
+        @sequence
+        def g(n):
+            return 0 if n == 0 else h1(n) + 1
+
+        deep = 5 * sys.getrecursionlimit()
+        self.assertEqual(g(deep), deep)
+
+    def test_deep_index_from_a_deep_caller(self):
+        @sequence
+        def a(n):
+            return 0 if n == 0 else a(n - 1) + 1
+
+        def ask_from_depth(levels):
+            if levels:
+                return ask_from_depth(levels - 1)
+            return a(3 * sys.getrecursionlimit())
+
+        # Leave the term evaluation only a quarter of the recursion limit.
+        # (Within some 50 frames of the limit, Python before 3.12 may abort
+        # outright on a second overflow; nothing in a library can catch that.)
+        frames = 0
+        f = sys._getframe()
+        while f is not None:
+            frames += 1
+            f = f.f_back
+        levels = sys.getrecursionlimit() - frames - sys.getrecursionlimit() // 4
+        self.assertEqual(ask_from_depth(levels), 3 * sys.getrecursionlimit())
+
     def test_deep_index_in_two_sequences(self):
         # b refers to a, a refers to b, far back.
         @sequence
