@@ -22,7 +22,8 @@ setup:
 	@echo "Next: make test"
 
 test:
-	@test -x $(PY) || { echo "No $(VENV) here yet. Run 'make setup' first."; exit 1; }
+	@$(PY) -c 'pass' 2>/dev/null || { echo "$(VENV) is missing or broken. Run 'make setup' first."; exit 1; }
+	@if find tests -mindepth 2 -name 'test*.py' | grep -q .; then echo "These test files are in subfolders of tests/ and would not be run. Move them up into tests/:"; find tests -mindepth 2 -name 'test*.py'; exit 1; fi
 	$(PY) -m unittest discover -s tests
 
 clean:

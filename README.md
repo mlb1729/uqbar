@@ -19,7 +19,7 @@ make test     # runs every test
 
 To use a particular Python, name it: `make setup PYTHON=/path/to/python3`.
 
-If you move or rename the clone, run `make setup` again: the environment records where `src/` is.
+Run `make setup` again if you move or rename the clone, or if the Python it was built with is upgraded or removed: the environment records where `src/` and that Python are.
 
 ## Layout
 
@@ -48,11 +48,13 @@ Everyone pushes straight to `main`. Collisions should be rare; this habit keeps 
 ### Adding a library
 
 1. Create `src/<name>/__init__.py`. Pick a distinctive name that does not shadow a standard-library module.
-2. Add its tests as `tests/test_<name>.py`, or several files named `tests/test_<name>_<topic>.py`. Tests use the standard library's `unittest`.
+2. Add its tests as `tests/test_<name>.py`, or several files named `tests/test_<name>_<topic>.py`. Tests use the standard library's `unittest`. Keep test files directly in `tests/`, not in subfolders: `make test` stops with a message if it finds one there, because it would otherwise be skipped silently.
 3. Run `make test`. No second setup is needed: everything in `src/` is importable as soon as it exists.
 4. Add a line for it under Layout above.
 
 Run a script against the libraries with `.venv/bin/python path/to/script.py`.
+
+Run one library's tests with `.venv/bin/python -m unittest discover -s tests -p 'test_<name>*.py'`.
 
 ### Adding an exploration
 
