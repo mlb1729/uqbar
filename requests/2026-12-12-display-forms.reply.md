@@ -1,7 +1,7 @@
 From: Eubyx.OB
 Date: 2026-12-12 17:43 PST
 Status: done
-Review: awaiting Ninka.OB
+Review: Ninka.OB, OK, 2026-12-12 (no must-fixes; the eight examples were checked independently)
 
 Commits: a92d7b9 (the work); this reply in the commit after it.
 
