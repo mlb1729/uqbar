@@ -157,6 +157,53 @@ Indices count from the origin; one below it is an error, never a count from the 
 
 Every term is computed once and kept, and a term may refer back as far as it likes, directly or through helper functions, without meeting Python's recursion limit. The term function should only compute: it may be started more than once for the same index before that term is finished (in a large, deeply recursive table, some dozens of times), so put no printing or heavy work before its references. More in the library's docstring: `import seqtab; help(seqtab)`.
 
+### Showing terms
+
+`show(thing, form=..., **options)` prints a sequence or a table as text, and `render(...)` returns the same text as a string. Both come with `from seqtab import *`. `thing` is a `Sequence`, a `Table`, a list of integers, or a list of such lists (a list has origin 0). Every option has a default, so `show(a)` and `show(T)` work bare. Lines stay within `width=80`; a term is never split, and integers of any size print in full.
+
+One example of each form, with `sq` the squares (origin 0) and `times` the multiplication table (origin 1):
+
+```
+>>> show(sq, terms=12)                      # "line", the default: terms=N wraps; sep="," for code
+0 1 4 9 16 25 36 49 64 81 100 121
+>>> show(sq, form="oeis", terms=12)         # OEIS DATA field: commas, within budget=260
+0,1,4,9,16,25,36,49,64,81,100,121
+>>> show(sq, form="indexed", terms=6)       # with terms=N, continues in pairs of rows
+n    0 1 2 3  4  5
+a(n) 0 1 4 9 16 25
+>>> show(sq, form="bfile", terms=3)         # an OEIS b-file; needs terms=N
+0 0
+1 1
+2 4
+>>> show(times, rows=3, cols=4)             # "grid", the default for a table
+1 2 3  4
+2 4 6  8
+3 6 9 12
+>>> show(times, form="labelled", rows=3, cols=4)
+   1 2 3  4
+1  1 2 3  4
+2  2 4 6  8
+3  3 6 9 12
+>>> show(times, form="sheet", rows=2, cols=3)
++---+---+---+---+
+|   |  1|  2|  3|
++---+---+---+---+
+|  1|  1|  2|  3|
++---+---+---+---+
+|  2|  2|  4|  6|
++---+---+---+---+
+>>> show(times, form="frame", rows=2, cols=3)
++---+-----------
+|   |  1   2   3
++---+-----------
+|  1|  1   2   3
+|  2|  2   4   6
+```
+
+- **Sequence forms** (`line`, `oeis`, `indexed`, `bfile`) take `terms=` and `start=` (the first index shown; default the origin). With no `terms=`, `line` and `indexed` show what fits one line, and `oeis` what fits its budget. Given a table, they read it by antidiagonals, upwards unless `direction="downwards"`.
+- **Table forms** (`grid`, `labelled`, `sheet`, `frame`) show a corner of `rows=10` by `cols=10`, with fewer columns if the width would be exceeded. `corner="*"` puts a symbol in the top-left cell of the last three. `sheet` and `frame` never begin a line with a space; `grid` and `labelled` can.
+- `width=None` turns off line breaking. Details: `import seqtab.display; help(seqtab.display)`.
+
 ## Working here
 
 ### Sharing `main`

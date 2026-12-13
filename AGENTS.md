@@ -56,7 +56,7 @@ When a job is bigger than a quick change, for example a new library function, a 
 
 ## The library
 
-`src/seqtab`: integer sequences and tables defined by a function, memoised, with flattening by antidiagonals. Each starter script imports it with `from seqtab import *`. Its docstring shows how to use it: `import seqtab; help(seqtab)` in a session.
+`src/seqtab`: integer sequences and tables defined by a function, memoised, with flattening by antidiagonals, and `show` and `render` to print them as text (README, "Showing terms"). Each starter script imports it with `from seqtab import *`. Its docstring shows how to use it: `import seqtab; help(seqtab)` in a session.
 
 ## Skills
 

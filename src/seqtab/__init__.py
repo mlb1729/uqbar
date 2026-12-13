@@ -37,6 +37,18 @@ Flatten a table by antidiagonals::
     flat_index(2, 1, origin=1)    # 2: where (2, 1) falls in the flat sequence
     pair_at(2, origin=1)          # (2, 1): the inverse
 
+Show terms as text, for the REPL, a write-up or an OEIS submission::
+
+    show(fib)                         # 0 1 1 2 3 5 8 ... as many as fit a line
+    show(fib, form="oeis")            # the DATA field: commas, 260 characters
+    show(fib, form="indexed", terms=10)
+    show(fib, form="bfile", terms=1000)
+    show(paths)                       # a 10 by 10 corner: "grid"
+    show(paths, form="sheet")         # also "labelled" and "frame"
+    text = render(fib, form="oeis")   # the same text, as a string
+
+More in help(seqtab.display).
+
 Indices count from the origin. An index below it is an error, never a count
 from the end. Every term is computed once and kept. A term may refer back as
 far as it likes, directly or through helper functions: Python's recursion
@@ -68,6 +80,8 @@ __all__ = [
     "UPWARDS",
     "DOWNWARDS",
     "CycleError",
+    "show",
+    "render",
 ]
 
 UPWARDS = "upwards"
@@ -390,3 +404,6 @@ def table(function=None, *, origin=0, name=None):
     if function is None:
         return lambda f: Table(f, origin, name)
     return Table(function, origin, name)
+
+
+from .display import render, show  # noqa: E402  (needs the names above)
