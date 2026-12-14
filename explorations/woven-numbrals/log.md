@@ -72,3 +72,13 @@ f: 0,4,32,36,16,20,48,52,2048,2052,2080,2084,... (61 terms)
 Asked Eubyx to add phi and the skip-chain scatter to the library, with the checks in test-plan-skip.md. The request is requests/2026-12-13-skip-chains.md. The done signal asked for is one reply whose Review line already records the reviewer and the outcome, not a reply that still says the review is awaiting.
 
 **Computed:** .venv/bin/python explorations/woven-numbrals/check_skip.py exited 0. Chains j from 1 through 6, eight steps; the least-set-bit formula for n from 0 through 199; A100710's 71-term DATA prefix against phi(0) onward (CC BY-SA 4.0); f(z) for z from 0 through 4095; the corner n, k from 0 through 7; symmetry for n, k from 0 through 15.
+
+## 2026-12-14 11:32
+
+Extended background.md with the requirement for generalized multiplication *_f. In X *_f Y, X is the multiplicand and Y is the multiplier. If either operand is 0, the product is 0. Otherwise the product is the left fold, in increasing bit index k, of the summands s_k under +_f: s_k is X shifted left k places when bit k of Y is set, and 0 otherwise. That fold is the required output. An implementation may use any method that matches it, including a left shift, multiplication by a power of two, or shifting a running sum. Proved: when f(z) = 2*z, *_f is ordinary multiplication, because +_f is then ordinary addition (background.md, Generalized addition) and this fold is the schoolbook expansion of X*Y. Not claimed for a general f: commutativity or associativity of *_f, or agreement of a different parenthesization. No implementation yet.
+
+## 2026-12-14 11:47
+
+Deferred the algebra of *_f. It is expected that *_f commutes and associates whenever +_f does, and that *_f distributes over +_f. Those arguments are not part of this session. The required value remains the left fold in background.md. One sentence to that effect is in the Generalized multiplication section.
+
+Asked Eubyx for a library implementation of *_f, in requests/2026-12-14-times-f.md. The sanity check requested there is: with scale(2), the product agrees with ordinary multiplication for every pair of operands from 0 through 64 inclusive.

@@ -1,6 +1,6 @@
 # Woven numbrals: context for other agents
 
-The exploration models variations on a binary ripple-carry adder. This note is the context so far: the general operator, the first family of scalings, and the skip-chain carry rule. It is not a claim that the variants have been classified.
+The exploration models variations on a binary ripple-carry adder, and multiplication built from that adder. This note is the context so far: the general sum, the first family of scalings, the skip-chain carry rule, and the product `*_f`. It is not a claim that the variants have been classified.
 
 ## Registers
 
@@ -86,13 +86,47 @@ The carry rule `f` scatters `z`: the bit at position `n` in `z` moves to positio
 
 The largest entry there is 52. By `n` or `k` equal to 9 the values already reach 2052. Two OEIS subsequence searches on 2026-12-13 found no hit: antidiagonals 4 through 6 as `4,6,32,6,4,5,5,33,33,5,5,6,16,6,36`, and row 2 of this corner as `2,3,32,33,6,7,36,37`. That is not a proof of absence.
 
+## Generalized multiplication
+
+`*_f` is schoolbook binary multiplication with `+_f` in place of ordinary addition. It is specified for the same domain as `+_f`: non-negative integers. The description fixes the integer an implementation must return. It does not fix the algorithm.
+
+Zero is absorbing. If either operand is 0, the product is 0. (In the session this was called nilpotence of 0.) In particular `0 *_f 0 = 0`.
+
+For the remaining cases write the product as `X *_f Y`. `X` is the multiplicand and `Y` is the multiplier, in that order. Let bit `k` of `Y` have weight `2^k`, the same numbering as in Registers. The summand `s_k` is
+
+```
+s_k =
+    if bit k of Y is 0
+        then 0
+        else X shifted left by k places
+```
+
+A left shift by `k` places is multiplication by `2^k`. For a non-negative `X` those are the same integer: the bits of `X` move from position `n` to position `n + k`, and the `k` new low bits are 0. Only finitely many `s_k` are nonzero, since `Y` has finitely many set bits.
+
+The required product is the `+_f` sum of these summands in increasing `k`, associated to the left, starting from 0:
+
+```
+P_0 = 0
+P_{k+1} = P_k +_f s_k
+X *_f Y = P_{m+1}
+```
+
+where `m` is at least the index of the highest set bit of `Y`. Bits of `Y` above that are 0, so the corresponding `s_k` are 0.
+
+Zero is already the identity for `+_f`: if either argument is 0, `+_f` returns the other. A zero summand therefore changes nothing, and an implementation may skip every `k` whose bit in `Y` is clear. Dropping those terms must preserve this order among the remaining summands. A different order, or a different parenthesization of the same summands, is a different specification. It is acceptable only when it returns the same integer as this left fold. `X *_f Y` and `Y *_f X` are defined separately. It is expected that `*_f` commutes and associates whenever `+_f` does, and that `*_f` distributes over `+_f`. Those arguments are deferred. This session does not depend on them, and the required value remains the left fold above.
+
+When `f(z) = 2*z`, `+_f` is ordinary addition, proved in Generalized addition. This left fold is then the schoolbook expansion `X * Y = sum_k (bit k of Y) * X * 2^k`, and ordinary addition is associative, so `X *_f Y` is the ordinary product. In that case the product is commutative, and the parenthesization does not matter.
+
+An implementation may obtain each nonzero `s_k` with a left shift, by multiplying by a power of two, by shifting a running sum instead of the multiplicand, or by any other means. Those are examples of the freedom, not extra requirements. The test of an implementation is that its output equals the fold above for the `f` it was given, including an `f` for which `+_f` is not ordinary addition. Each `+_f` used along the way is the operation already specified, so a carry rule that fails to finish still fails to finish.
+
 ## Where the code is
 
-- `plusf.py` defines `plus_f`, `scale`, and `FIRST_RULES`. The library `ripple` now also provides `plus_f` and `scale`.
+- `plusf.py` defines `plus_f`, `scale`, and `FIRST_RULES`. The library `ripple` provides `plus_f`, `scale`, `phi`, and `skip_chain`.
 - `woven-numbrals.py` is the jam script. It builds the five scaled tables, and defines `phi`, `f`, `phi_seq`, `f_seq`, and `woven`.
 - `test-plan.md` and `check_tables.py` are the first batch, the five scalings.
 - `test-plan-skip.md` and `check_skip.py` are the skip-chain checks. They assume the first batch has already passed.
+- `*_f` is specified above and is not yet implemented in the sketch or in `ripple`.
 
 ## Not in this note
 
-Negative operands, any other wiring `phi`, and whatever "woven" is to mean beyond this adder.
+Negative operands, any other wiring `phi`, and whatever "woven" is to mean beyond these two operators.
