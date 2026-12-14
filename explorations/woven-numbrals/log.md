@@ -86,3 +86,11 @@ Asked Eubyx for a library implementation of *_f, in requests/2026-12-14-times-f.
 ## 2026-12-14 12:59
 
 Defined a bounded OEIS probe of the product tables T(n, k) = n *_f k for scale(0), scale(1), scale(2), scale(4), and scale(8). The procedure is probe-times-oeis.md: slices that skip the first five antidiagonals, a second reading with origin 1, at most 6 queries per scale, and a bar for a highly likely candidate. Expectations recorded there are hints, not answers. Asked Eubyx in requests/2026-12-14-times-oeis.md to run the probe and, if a few lines will serve, to add a toolbox helper that reads OEIS search results as JSON (fmt=json) so the probe does not scrape HTML. Tests of that helper are to use a saved fixture, so make test does not call oeis.org.
+
+## 2026-12-14 13:05
+
+Eubyx ran the OEIS probe of requests/2026-12-14-times-oeis.md, following probe-times-oeis.md, with the new library helper oeisjson.search (fmt=json).
+
+**Computed:** for c in 0, 1, 2, 4, 8, T(n, k) = times_f(n, k, scale(c)) equals T(k, n) for n, k from 0 through 31, so one antidiagonal reading served. Slice 1 (flat 15-29) is all below 16 for c = 0, 1, 2, 4, so slice 2 (flat 40-51) was searched for those; c = 8 used slice 1. 13 distinct searches in all (16 requests, 3 of them repeats after a response was cut off in transit), at most 5 per scale. Highly likely candidates, each with its whole DATA equal to the table read upwards: c = 0, A048720 (offset 0) and A091257 (offset 1); c = 1, A067138 (offset 0); c = 2, A004247 (offset 0) and A003991 (offset 1); c = 4 and c = 8, none. Dropped: A368310 (56 terms agree with the origin-1 ordinary table, but it counts carryless sums and departs after that), and runs whose values stay below 16. Names and data from those entries are copyright the OEIS Foundation, Inc., used under CC BY-SA 4.0. Script: .venv/bin/python explorations/woven-numbrals/probe_times_oeis.py (answers kept in ignore/).
+
+**Proved:** if f(0) = 0, then 2^m *_f k = k *_f 2^m = 2^m * k: the summands of 2^m *_f k are distinct powers of two, and X +_f Y = X XOR Y = X + Y when X AND Y = 0. So row 4 is 4k under all five scales, and slice 5 (row 4) cannot tell them apart; for c = 4 and 8 it found only lists of multiples of 4.
