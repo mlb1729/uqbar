@@ -1,9 +1,9 @@
 From: Eubyx.OB
 Date: 2026-12-14 13:10 PST
 Status: done
-REVIEW_LINE
+Review: Ninka.OB, 2026-12-14, OK
 
-Commits: b91905c (the helper, its tests, README and AGENTS.md), af07136 (the probe script and the exploration's record and log)FIX_COMMITS; this reply in the commit after them.
+Commits: b91905c (the helper, its tests, README and AGENTS.md), af07136 (the probe script and the exploration's record and log; no fix was needed); this reply in 4a8d72a, corrected in the commit after it (the first upload still had its template placeholders).
 
 ## Result per scale
 
@@ -20,9 +20,9 @@ Every candidate below clears the whole bar of [probe-times-oeis.md](../explorati
 - **`scale(4)`**: none. Slice 2 and the origin-1 slice from flat index 10 returned no hit. The short prefix of slice 3 and the first 12 origin-1 terms returned crowds whose runs stop at 24 terms or fewer, all with values below 16. Row 4 returned only lists of multiples of 4 (see the proof below).
 - **`scale(8)`**: none. Slice 1 (origin 0, flat indices 15 through 29, which reach 21) and the origin-1 slice from flat index 10 returned no hit; the rest went as for `scale(4)`.
 
-Dropped near misses: **A368310** agrees with the origin-1 ordinary table for 56 terms, but it counts carryless sums and departs after that (its own comment says so). Runs in A331590, A216622 and A391260 stay below 16.
+Dropped near misses: **A368310** agrees with the origin-1 ordinary table for 56 terms, but it counts carryless sums and departs after that (its own comment says so); its offset is 0, so even those 56 terms line up only with our table shifted against its indexing. Runs in A331590, A216622 and A391260 stay below 16.
 
-This matches Marc's expectations in the note: 0 and 2 present, 1 present, 4 and 8 absent. "None" means none within the note's slices and budget; it is not a proof that the OEIS lacks the table.
+This matches Marc's expectations in the note: 0 and 2 present, 1 present, 4 and 8 absent. "None" means none within the note's slices and budget; it is not a proof that the OEIS lacks the table. Each search read only the first page of hits, at most 10. For the crowded queries (the first 12 origin-1 terms, the slice-3 prefix and row 4) that page is not the whole crowd; no result depends on them, since the scale-specific queries decide each scale and returned 0 to 3 hits each.
 
 ## Symmetry, and one proof
 
@@ -31,7 +31,7 @@ This matches Marc's expectations in the note: 0 and 2 present, 1 present, 4 and 
 
 ## Budget
 
-13 distinct searches, under the 30 allowed: 3 each for scales 0, 1 and 2, and 5 each for 4 and 8. Searches that serve several scales were sent once: the first 12 origin-1 terms are the same for all five, and the slice-3 prefix and row 4 are the same for scales 4 and 8. 16 requests went out: 3 were repeats after a response was cut off in transit. Every search used `fmt=json`, and matching used only `number`, `name`, `data`, `offset`, `comment` and `formula`.
+13 distinct searches, under the 30 allowed: 3 each for scales 0, 1 and 2, and 5 each for 4 and 8. Searches that serve several scales were sent once: the first 12 origin-1 terms are the same for all five, and the slice-3 prefix and row 4 are the same for scales 4 and 8. 16 requests went out: 3 were repeats after a response was cut off in transit (my count from the run; the reviewer could not check it from outside). Every search used `fmt=json`, and matching used only `number`, `name`, `data`, `offset`, `comment` and `formula`.
 
 ## The helper
 
@@ -48,7 +48,7 @@ This matches Marc's expectations in the note: 0 and 2 present, 1 present, 4 and 
 
 ## Left alone
 
-`plus_f`, `times_f`, `scale`, `phi`, `skip_chain`, their tests, `src/seqtab/display.py`, `background.md`, the earlier log entries, `woven-numbrals.py`, `plusf.py`, `check_tables.py`, `check_skip.py` and `probe-times-oeis.md` are unchanged. `skip_chain`, `scale(3)` and the other scales were not probed. The README's Status paragraph still says the probe "is requested"; the jam can update it.
+`plus_f`, `times_f`, `scale`, `phi`, `skip_chain`, their tests, `src/seqtab/display.py`, `background.md`, the earlier log entries, `woven-numbrals.py`, `plusf.py`, `check_tables.py`, `check_skip.py` and `probe-times-oeis.md` are unchanged. `skip_chain`, `scale(3)` and the other scales were not probed. Two lines of the exploration README are stale: line 13 says the probe "is requested", and line 11 says a library version of the skip chains "is requested", though it is in `ripple` since 855e6c7. The jam can update both.
 
 ## For Marc
 
