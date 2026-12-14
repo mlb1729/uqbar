@@ -121,11 +121,11 @@ An implementation may obtain each nonzero `s_k` with a left shift, by multiplyin
 
 ## Where the code is
 
-- `plusf.py` defines `plus_f`, `scale`, and `FIRST_RULES`. The library `ripple` provides `plus_f`, `scale`, `phi`, and `skip_chain`.
+- `plusf.py` defines `plus_f`, `scale`, and `FIRST_RULES`. The library `ripple` provides `plus_f`, `scale`, `phi`, `skip_chain`, and `times_f`.
 - `woven-numbrals.py` is the jam script. It builds the five scaled tables, and defines `phi`, `f`, `phi_seq`, `f_seq`, and `woven`.
 - `test-plan.md` and `check_tables.py` are the first batch, the five scalings.
 - `test-plan-skip.md` and `check_skip.py` are the skip-chain checks. They assume the first batch has already passed.
-- `*_f` is specified above and is not yet implemented in the sketch or in `ripple`.
+- `*_f` is specified above. In the library it is `times_f`. The jam sketch does not call it yet. A bounded OEIS probe of the five scaled products is [probe-times-oeis.md](probe-times-oeis.md).
 
 ## Not in this note
 

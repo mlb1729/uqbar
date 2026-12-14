@@ -10,7 +10,7 @@ How does the generalized ripple-carry sum `+_f` behave, beginning with the carry
 
 `phi`, the skip-chain scatter, and the table `woven` are in the session. A library version with tests is requested in [requests/2026-12-13-skip-chains.md](../../requests/2026-12-13-skip-chains.md). The corner `n, k` from 0 through 7 is the one recorded in the log.
 
-Generalized multiplication `*_f` is specified in [background.md](background.md). It is not yet implemented.
+Generalized multiplication `*_f` is specified in [background.md](background.md). The library function is `times_f` (commit `73aa603`). An OEIS probe of the products for `scale(0)`, `scale(1)`, `scale(2)`, `scale(4)`, and `scale(8)` is requested in [requests/2026-12-14-times-oeis.md](../../requests/2026-12-14-times-oeis.md). The procedure is [probe-times-oeis.md](probe-times-oeis.md).
 
 ## Proved
 

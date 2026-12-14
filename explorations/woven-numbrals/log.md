@@ -82,3 +82,7 @@ Extended background.md with the requirement for generalized multiplication *_f. 
 Deferred the algebra of *_f. It is expected that *_f commutes and associates whenever +_f does, and that *_f distributes over +_f. Those arguments are not part of this session. The required value remains the left fold in background.md. One sentence to that effect is in the Generalized multiplication section.
 
 Asked Eubyx for a library implementation of *_f, in requests/2026-12-14-times-f.md. The sanity check requested there is: with scale(2), the product agrees with ordinary multiplication for every pair of operands from 0 through 64 inclusive.
+
+## 2026-12-14 12:59
+
+Defined a bounded OEIS probe of the product tables T(n, k) = n *_f k for scale(0), scale(1), scale(2), scale(4), and scale(8). The procedure is probe-times-oeis.md: slices that skip the first five antidiagonals, a second reading with origin 1, at most 6 queries per scale, and a bar for a highly likely candidate. Expectations recorded there are hints, not answers. Asked Eubyx in requests/2026-12-14-times-oeis.md to run the probe and, if a few lines will serve, to add a toolbox helper that reads OEIS search results as JSON (fmt=json) so the probe does not scrape HTML. Tests of that helper are to use a saved fixture, so make test does not call oeis.org.
