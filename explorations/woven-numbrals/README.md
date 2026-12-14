@@ -8,7 +8,7 @@ How does the generalized ripple-carry sum `+_f` behave, beginning with the carry
 
 ## Status
 
-A session sketch of `+_f` is in place, and those five rules match XOR, inclusive OR, ordinary addition, A054240, and A400710 on the checked ranges. A library implementation with tests is requested in [requests/2026-12-13-plus-f.md](../../requests/2026-12-13-plus-f.md).
+The library `ripple` (`plus_f`, `scale`) meets the request in [requests/2026-12-13-plus-f.md](../../requests/2026-12-13-plus-f.md). Ninka's review is OK, and the jam partner's check of commit `47b9a32` agreed. The session sketch is still what `bin/jam` loads.
 
 ## Proved
 
