@@ -1,4 +1,5 @@
-"""Generalized ripple-carry addition, x +_f y, on non-negative integers.
+"""Generalized ripple-carry addition x +_f y, and multiplication x *_f y,
+on non-negative integers.
 
 The carry rule f maps the bitwise AND of the two operands, the bits that
 generated a carry, to the carry-in of the next ripple cycle::
@@ -33,6 +34,17 @@ bit n of z to bit phi(n)::
     woven = Table(lambda n, k: plus_f(n, k, skip_chain))
     woven(7, 7)                       # 52
 
+Generalized multiplication x *_f y is schoolbook binary multiplication with
++_f in place of ordinary addition: x is the multiplicand, y the multiplier,
+and the shifted copies of x for the set bits of y are summed under +_f in
+increasing bit order, folded from the left::
+
+    from ripple import plus_f, scale, times_f
+
+    times_f(6, 7, scale(2))           # 42: f(z) = 2*z, ordinary product
+    times_f(3, 3, scale(0))           # 5: carry-less product, 3 XOR 6
+    times_f(3, 3, skip_chain)         # 37: 3 +_f 6 under skip_chain
+
 Operands and every carry f returns must be non-negative integers; anything
 else raises TypeError or ValueError. A carry rule need not settle, so plus_f
 stops with RuntimeError after a number of ripple cycles: by default 10000
@@ -47,7 +59,7 @@ Standard library only.
 
 import operator
 
-__all__ = ["phi", "plus_f", "scale", "skip_chain"]
+__all__ = ["phi", "plus_f", "scale", "skip_chain", "times_f"]
 
 _BASE_LIMIT = 10000
 
@@ -140,3 +152,25 @@ def skip_chain(z):
         out |= 1 << phi(bit.bit_length() - 1)
         z ^= bit
     return out
+
+
+def times_f(x, y, f, limit=None):
+    """Return x *_f y for non-negative integers x and y.
+
+    x is the multiplicand and y the multiplier. If either is 0, the product
+    is 0. Otherwise it is the left fold, from 0, in increasing k, of
+    P = P +_f (x shifted left k places) over the set bits k of y. Clear
+    bits of y give 0 summands, which +_f leaves out, so they are skipped.
+
+    limit is passed to each plus_f; see plus_f.
+    """
+    x = _non_negative("x", x)
+    y = _non_negative("y", y)
+    if not x or not y:
+        return 0
+    product = 0
+    while y:
+        bit = y & -y
+        product = plus_f(product, x << (bit.bit_length() - 1), f, limit=limit)
+        y ^= bit
+    return product

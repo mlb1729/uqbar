@@ -115,7 +115,7 @@ uqbar/
 ├── bin/             the session commands: new, jam, log, sweep, ask, requests, note-gw
 ├── src/             reusable import libraries, one folder per library
 │   ├── seqtab/          integer sequences and tables
-│   └── ripple/          generalized ripple-carry addition, x +_f y
+│   └── ripple/          generalized ripple-carry addition x +_f y, product x *_f y
 ├── tests/           tests for the libraries, in files named test_<library>*.py
 ├── explorations/    one folder per exploration: record, log, notes, data, scripts
 ├── requests/        written requests for Eubyx, and Eubyx's replies
@@ -225,7 +225,16 @@ from ripple import plus_f, phi, skip_chain
 woven = Table(lambda n, k: plus_f(n, k, skip_chain))  # woven(7, 7) is 52
 ```
 
-`scale(0)`, `scale(1)` and `scale(2)` give XOR, inclusive OR and ordinary addition. A negative operand, or a carry that is not a non-negative integer, is an error. A rule that never settles stops with `RuntimeError` after 10000 ripple cycles plus twice the operands' total bit length; `limit=` sets another bound. More: `import ripple; help(ripple)`.
+`times_f(x, y, f)` is the product `x *_f y`: schoolbook binary multiplication with `+_f` in place of ordinary addition. `x` is the multiplicand and `y` the multiplier; the copies of `x` shifted left by each set bit `k` of `y` are summed under `+_f` in increasing `k`, folded from the left, and the product is 0 if either operand is. Under `scale(2)` it is the ordinary product.
+
+```python
+from ripple import plus_f, scale, skip_chain, times_f
+
+times_f(6, 7, scale(2))     # 42
+times_f(3, 3, skip_chain)   # 37, which is 3 +_f 6
+```
+
+`scale(0)`, `scale(1)` and `scale(2)` give XOR, inclusive OR and ordinary addition. A negative operand, or a carry that is not a non-negative integer, is an error. A rule that never settles stops with `RuntimeError` after 10000 ripple cycles plus twice the operands' total bit length; `limit=` sets another bound, and `times_f` passes it to each `+_f`. More: `import ripple; help(ripple)`.
 
 ## Working here
 
