@@ -60,6 +60,8 @@ When a job is bigger than a quick change, for example a new library function, a 
 
 `src/ripple`: generalized ripple-carry addition, `plus_f(x, y, f)`, the rule `scale(c)` for `f(z) = c * z`, the skip-chain rule `skip_chain` with its wiring `phi`, and the product `times_f(x, y, f)` built on `plus_f` (README, "Generalized addition"). Import it with `from ripple import plus_f, scale`, `from ripple import plus_f, phi, skip_chain` or `from ripple import plus_f, times_f`.
 
+`src/oeisjson`: `search(terms)` asks the OEIS for entries whose DATA contains the terms, with `fmt=json`, and returns them parsed (README, "Searching the OEIS"). Import it with `from oeisjson import search`. Each call is one request to oeis.org; tests must not make one.
+
 ## Skills
 
 `.agents/skills/` holds skills that wrap the commands above: start an exploration, open a session, sweep, ask mars (leave a request for Eubyx), log this, and note for GW.

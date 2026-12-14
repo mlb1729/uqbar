@@ -115,7 +115,8 @@ uqbar/
 ├── bin/             the session commands: new, jam, log, sweep, ask, requests, note-gw
 ├── src/             reusable import libraries, one folder per library
 │   ├── seqtab/          integer sequences and tables
-│   └── ripple/          generalized ripple-carry addition x +_f y, product x *_f y
+│   ├── ripple/          generalized ripple-carry addition x +_f y, product x *_f y
+│   └── oeisjson/        search the OEIS by terms, reading its JSON
 ├── tests/           tests for the libraries, in files named test_<library>*.py
 ├── explorations/    one folder per exploration: record, log, notes, data, scripts
 ├── requests/        written requests for Eubyx, and Eubyx's replies
@@ -235,6 +236,19 @@ times_f(3, 3, skip_chain)   # 37, which is 3 +_f 6
 ```
 
 `scale(0)`, `scale(1)` and `scale(2)` give XOR, inclusive OR and ordinary addition. A negative operand, or a carry that is not a non-negative integer, is an error. A rule that never settles stops with `RuntimeError` after 10000 ripple cycles plus twice the operands' total bit length; `limit=` sets another bound, and `times_f` passes it to each `+_f`. More: `import ripple; help(ripple)`.
+
+### Searching the OEIS
+
+`oeisjson` has one function, `search(terms)`: it sends the terms as one comma-separated list to the OEIS search with `fmt=json` and returns the hits, the entries whose DATA contains the terms as a contiguous run. Each hit is a named tuple with `number`, `anumber`, `name`, `data` (a tuple of ints), `offset`, `comment` and `formula`.
+
+```python
+from oeisjson import search
+
+for h in search([16, 15, 12, 7, 0, 0, 8, 14, 18, 20, 20, 18]):
+    print(h.anumber, h.offset, h.name)    # A004247 0 Multiplication table ...
+```
+
+Each call is one request to oeis.org, and the OEIS returns at most 10 hits per request (`start=10` asks for the next 10). It is not a general OEIS client: no Superseeker, no b-files, no browsing or login. `fetch=` reads the response from elsewhere; the tests use it with a saved response, so `make test` needs no network. Terms from OEIS entries are under CC BY-SA 4.0 (see [License](#license)).
 
 ## Working here
 
