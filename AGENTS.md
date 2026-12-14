@@ -54,9 +54,11 @@ In a session, append dated entries to the exploration's `log.md` as things happe
 
 When a job is bigger than a quick change, for example a new library function, a faster algorithm, or tidying an exploration's code into `src/`: run `bin/ask <slug>`, fill in the file it makes in `requests/`, and push it with `bin/sweep "Request: <slug>"`. Eubyx answers with commits and a `.reply.md` file beside the request. See [requests/README.md](requests/README.md).
 
-## The library
+## The libraries
 
 `src/seqtab`: integer sequences and tables defined by a function, memoised, with flattening by antidiagonals, and `show` and `render` to print them as text (README, "Showing terms"). Each starter script imports it with `from seqtab import *`. Its docstring shows how to use it: `import seqtab; help(seqtab)` in a session.
+
+`src/ripple`: generalized ripple-carry addition, `plus_f(x, y, f)` and the rule `scale(c)` for `f(z) = c * z` (README, "Generalized addition"). Import it with `from ripple import plus_f, scale`.
 
 ## Skills
 

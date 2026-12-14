@@ -63,7 +63,7 @@ In the session, define a sequence or a table by a function, and read it:
 [1, 1, 0, 1, 1, 0, 1, 2, 1, 0]
 ```
 
-See [The library](#the-library) below.
+See [The libraries](#the-libraries) below.
 
 ### 4. Keep the log as you go
 
@@ -114,7 +114,8 @@ uqbar/
 ├── AGENTS.md        what an agent working here needs to know
 ├── bin/             the session commands: new, jam, log, sweep, ask, requests, note-gw
 ├── src/             reusable import libraries, one folder per library
-│   └── seqtab/          integer sequences and tables
+│   ├── seqtab/          integer sequences and tables
+│   └── ripple/          generalized ripple-carry addition, x +_f y
 ├── tests/           tests for the libraries, in files named test_<library>*.py
 ├── explorations/    one folder per exploration: record, log, notes, data, scripts
 ├── requests/        written requests for Eubyx, and Eubyx's replies
@@ -126,7 +127,7 @@ uqbar/
 └── README.md        this file
 ```
 
-## The library
+## The libraries
 
 `seqtab` handles integer sequences and tables, each defined by a function and memoised. A sequence maps every integer n at or above its origin to an integer; a table does the same for pairs (n, k). The origin is 0 or 1, and 0 by default.
 
@@ -203,6 +204,20 @@ a(n) 0 1 4 9 16 25
 - **Sequence forms** (`line`, `oeis`, `indexed`, `bfile`) take `terms=` and `start=` (the first index shown; default the origin). With no `terms=`, `line` and `indexed` show what fits one line, and `oeis` what fits its budget. Given a table, they read it by antidiagonals, upwards unless `direction="downwards"`.
 - **Table forms** (`grid`, `labelled`, `sheet`, `frame`) show a corner of `rows=10` by `cols=10`, with fewer columns if the width would be exceeded. `corner="*"` puts a symbol in the top-left cell of the last three. `sheet` and `frame` never begin a line with a space; `grid` and `labelled` can.
 - `width=None` turns off line breaking. Details: `import seqtab.display; help(seqtab.display)`.
+
+### Generalized addition
+
+`ripple` adds non-negative integers under a carry rule `f`: `plus_f(x, y, f)` is `x + y` when either is 0, and otherwise `(x XOR y) +_f f(x AND y)`. `scale(c)` is the rule `f(z) = c * z`. The specification is in [explorations/woven-numbrals/background.md](explorations/woven-numbrals/background.md).
+
+```python
+from ripple import plus_f, scale
+from seqtab import Table
+
+plus_f(3, 1, lambda z: 4 * z)                        # 6: carries move two places left
+shift2 = Table(lambda n, k: plus_f(n, k, scale(4)))  # OEIS A054240
+```
+
+`scale(0)`, `scale(1)` and `scale(2)` give XOR, inclusive OR and ordinary addition. A negative operand, or a carry that is not a non-negative integer, is an error. A rule that never settles stops with `RuntimeError` after 10000 ripple cycles plus twice the operands' total bit length; `limit=` sets another bound. More: `import ripple; help(ripple)`.
 
 ## Working here
 
