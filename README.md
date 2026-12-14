@@ -217,6 +217,14 @@ plus_f(3, 1, lambda z: 4 * z)                        # 6: carries move two place
 shift2 = Table(lambda n, k: plus_f(n, k, scale(4)))  # OEIS A054240
 ```
 
+The skip-chain rule rewires carries instead of scaling them: `phi(n)` is the position fed by the carry-out of bit `n` (OEIS A100710, shifted by one), and `skip_chain(z)` moves each set bit `n` of `z` to bit `phi(n)`.
+
+```python
+from ripple import plus_f, phi, skip_chain
+
+woven = Table(lambda n, k: plus_f(n, k, skip_chain))  # woven(7, 7) is 52
+```
+
 `scale(0)`, `scale(1)` and `scale(2)` give XOR, inclusive OR and ordinary addition. A negative operand, or a carry that is not a non-negative integer, is an error. A rule that never settles stops with `RuntimeError` after 10000 ripple cycles plus twice the operands' total bit length; `limit=` sets another bound. More: `import ripple; help(ripple)`.
 
 ## Working here

@@ -22,6 +22,17 @@ As a table, with seqtab::
     from seqtab import Table
     shift2 = Table(lambda n, k: plus_f(n, k, scale(4)))   # OEIS A054240
 
+The skip-chain rule rewires carries instead of scaling them. phi(n) is the
+position that the carry-out of bit n feeds, and skip_chain(z) moves each set
+bit n of z to bit phi(n)::
+
+    from ripple import plus_f, phi, skip_chain
+
+    phi(0), phi(1), phi(3)            # 2, 5, 11: chains anchored at 0, 1, 3
+    skip_chain(0b1011)                # bits 0, 1, 3 -> bits 2, 5, 11
+    woven = Table(lambda n, k: plus_f(n, k, skip_chain))
+    woven(7, 7)                       # 52
+
 Operands and every carry f returns must be non-negative integers; anything
 else raises TypeError or ValueError. A carry rule need not settle, so plus_f
 stops with RuntimeError after a number of ripple cycles: by default 10000
@@ -36,7 +47,7 @@ Standard library only.
 
 import operator
 
-__all__ = ["plus_f", "scale"]
+__all__ = ["phi", "plus_f", "scale", "skip_chain"]
 
 _BASE_LIMIT = 10000
 
@@ -100,3 +111,32 @@ def plus_f(x, y, f, limit=None):
         x, y = x ^ y, _non_negative("f(x AND y)", f(x & y))
         cycles += 1
     return x + y
+
+
+def phi(n):
+    """Return the carry-in position wired to the carry-out of bit n, n >= 0.
+
+    With m = n + 1 and s = m AND -m, the least set bit of m,
+    phi(n) = m + 2*s - 1, which is n + 2*s. The j-th chain, j = 1, 2, 3, ...,
+    is anchored at bit 2^(j-1) - 1 and steps by 2^j: 0, 2, 4, ...;
+    1, 5, 9, ...; 3, 11, 19, .... No position is hit twice, and the anchors
+    are never hit. phi(n) is OEIS A100710(n + 1); that entry has offset 1.
+    """
+    m = _non_negative("n", n) + 1
+    s = m & -m
+    return m + 2 * s - 1
+
+
+def skip_chain(z):
+    """The skip-chain carry rule: move each set bit n of z to bit phi(n).
+
+    Every other bit of the result is 0. phi never collides, so the result
+    has as many set bits as z. Pass it to plus_f as the carry rule f.
+    """
+    z = _non_negative("z", z)
+    out = 0
+    while z:
+        bit = z & -z
+        out |= 1 << phi(bit.bit_length() - 1)
+        z ^= bit
+    return out

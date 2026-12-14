@@ -58,7 +58,7 @@ When a job is bigger than a quick change, for example a new library function, a 
 
 `src/seqtab`: integer sequences and tables defined by a function, memoised, with flattening by antidiagonals, and `show` and `render` to print them as text (README, "Showing terms"). Each starter script imports it with `from seqtab import *`. Its docstring shows how to use it: `import seqtab; help(seqtab)` in a session.
 
-`src/ripple`: generalized ripple-carry addition, `plus_f(x, y, f)` and the rule `scale(c)` for `f(z) = c * z` (README, "Generalized addition"). Import it with `from ripple import plus_f, scale`.
+`src/ripple`: generalized ripple-carry addition, `plus_f(x, y, f)`, the rule `scale(c)` for `f(z) = c * z`, and the skip-chain rule `skip_chain` with its wiring `phi` (README, "Generalized addition"). Import it with `from ripple import plus_f, scale` or `from ripple import plus_f, phi, skip_chain`.
 
 ## Skills
 
